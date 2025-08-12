@@ -1,5 +1,50 @@
+<!DOCTYPE html>
 <html>
-  <body>
-    HI
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <title>Client Hints Test</title>
+</head>
+<body>
+    <h2>User-Agent Client Hints Test</h2>
+    <pre id="output">Loading...</pre>
+
+    <script>
+        async function testClientHints() {
+            let output = document.getElementById("output");
+
+            if (!navigator.userAgentData) {
+                output.textContent = "User-Agent Client Hints not supported in this browser.";
+                return;
+            }
+
+            // Get basic info
+            let brands = navigator.userAgentData.brands.map(b => `${b.brand} ${b.version}`).join(", ");
+            let mobile = navigator.userAgentData.mobile;
+
+            // Get high entropy values
+            let highEntropy = await navigator.userAgentData.getHighEntropyValues([
+                "platform", 
+                "platformVersion",
+                "model", 
+                "uaFullVersion", 
+                "architecture", 
+                "bitness", 
+                "fullVersionList"
+            ]);
+
+            output.textContent = 
+                `Brands: ${brands}\n` +
+                `Mobile: ${mobile}\n` +
+                `Platform: ${highEntropy.platform}\n` +
+                `Platform Version: ${highEntropy.platformVersion}\n` +
+                `Device Model: ${highEntropy.model}\n` +
+                `Full Browser Version: ${highEntropy.uaFullVersion}\n` +
+                `Architecture: ${highEntropy.architecture}\n` +
+                `Bitness: ${highEntropy.bitness}\n` +
+                `Full Version List: ${JSON.stringify(highEntropy.fullVersionList, null, 2)}\n`;
+        }
+
+        testClientHints();
+    </script>
+</body>
 </html>
